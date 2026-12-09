@@ -6,10 +6,9 @@
   <meta name="theme-color" content="#1e3a8a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Rotina Pontos" />
-  <title>Leitor de Rotina &amp; Contador de Pontos</title>
+  <meta name="apple-mobile-web-app-title" content="Pontos MJ" />
   <link rel="manifest" href="./manifest.json" />
-
+  <title>Pontos MJ</title>
   <style>
     :root {
       --bg: #f4f6fb;
@@ -577,17 +576,17 @@
   <div class="container">
     <header>
       <div>
-        <h1>Leitor de Rotina &amp; Contador de Pontos</h1>
+        <h1>Pontos MJ</h1>
         <p><strong>X</strong> = Fez &nbsp;|&nbsp; <strong>&mdash;</strong> = Não fez &nbsp;|&nbsp; Leitura semanal e fechamento mensal</p>
       </div>
       <div class="header-actions">
         <button type="button" class="btn btn-ghost" id="btnClearMarks" title="Limpar marcações">Limpar Marcações</button>
         <button type="button" class="btn btn-ghost" data-section-btn="panelPhoto" title="Área de foto e leitura por IA">📷</button>
-        <button type="button" class="btn btn-ghost" data-section-btn="panelGrid" title="Grade de atividades e marcações">📋</button>
+        <button type="button" class="btn btn-ghost active-toggle" data-section-btn="panelGrid" title="Grade de atividades e marcações">📋</button>
         <button type="button" class="btn btn-ghost" data-section-btn="panelSaveWeek" title="Guardar semana no mês">💾</button>
         <button type="button" class="btn btn-ghost" data-section-btn="panelWeights" title="Pesos e valor em reais">⚖️</button>
         <button type="button" class="btn btn-ghost" data-section-btn="panelMonthly" title="Avaliação mensal e histórico">📅</button>
-        <button type="button" class="btn btn-ghost" data-section-btn="panelFirebase" title="Configuração Firebase e instalação">☁️</button>
+        
       </div>
     </header>
 
@@ -599,7 +598,7 @@
       </div>
     </div>
 
-    <!-- Seção Foto: começa oculta por padrão -->
+    <!-- Menu Foto: começa oculto -->
     <section class="panel section-hidden" id="panelPhoto">
       <h2 class="panel-title">
         <span>Foto do Quadro</span>
@@ -639,16 +638,16 @@
       </div>
     </section>
 
-    <!-- Cards da Semana Atual (sempre visíveis) -->
+    <!-- Cards de Pontos (sempre visíveis) -->
     <section class="cards">
       <div class="stat-card stat-done">
-        <div class="label">Semana Atual &bull; Fez (X)</div>
+        <div class="label">Pontos &bull; Fez (X)</div>
         <div class="value" id="cardDonePts">0</div>
         <div class="sub" id="cardDoneCount">0 marcações de X</div>
       </div>
 
       <div class="stat-card stat-undone">
-        <div class="label">Semana Atual &bull; Não Fez (&mdash;)</div>
+        <div class="label">Pontos &bull; Não Fez (&mdash;)</div>
         <div class="value" id="cardUndonePts">0</div>
         <div class="sub" id="cardUndoneCount">0 marcações de &mdash;</div>
       </div>
@@ -660,16 +659,16 @@
       </div>
 
       <div class="stat-card stat-money">
-        <div class="label">Valor da Semana (R$)</div>
+        <div class="label">Valor (R$)</div>
         <div class="value" id="cardMoney">R$ 0,00</div>
         <div class="sub" id="cardMoneyFormula">Base: 0 pts &times; R$ 0,50</div>
       </div>
     </section>
 
-    <!-- Grade de Atividades -->
+    <!-- Menu dos Pontos (único menu aberto por padrão) -->
     <section class="panel" id="panelGrid">
       <h2 class="panel-title">
-        <span>Atividades e Marcações (Seg a Sex)</span>
+        <span>Pontos e Marcações (Seg a Sex)</span>
         <button type="button" class="btn btn-light btn-sm" id="btnAddRow">+ Adicionar Atividade</button>
       </h2>
 
@@ -704,8 +703,8 @@
       </div>
     </section>
 
-    <!-- Salvar Semana no Histórico Mensal -->
-    <section class="panel" id="panelSaveWeek">
+    <!-- Menu Guardar Semana: começa oculto -->
+    <section class="panel section-hidden" id="panelSaveWeek">
       <h2 class="panel-title">
         <span>Guardar Semana no Histórico Mensal</span>
         <span id="editingBadge" style="font-size:0.8rem; font-weight:600; color:var(--accent);"></span>
@@ -717,11 +716,11 @@
         </div>
         <div class="field">
           <label for="weekLabelInput">Identificação da semana</label>
-          <input type="text" id="weekLabelInput" placeholder="Ex: Semana 1 (01 a 05/12)" />
+          <input type="text" id="weekLabelInput" placeholder="Ex: Semana 1" />
         </div>
         <div class="field">
           <label for="weekNotesInput">Observação (opcional)</label>
-          <input type="text" id="weekNotesInput" placeholder="Ex: Semana de provas" />
+          <input type="text" id="weekNotesInput" placeholder="Observação" />
         </div>
         <div>
           <button type="button" class="btn btn-ok" id="btnSaveWeek" style="width:100%; justify-content:center;">
@@ -731,7 +730,7 @@
       </div>
     </section>
 
-    <!-- Pesos e Regra de Reais (começa oculto por padrão) -->
+    <!-- Menu Pesos: começa oculto -->
     <section class="panel section-hidden" id="panelWeights">
       <h2 class="panel-title">Pesos e Valor em Reais</h2>
       <div class="weights-bar">
@@ -757,8 +756,8 @@
       </div>
     </section>
 
-    <!-- Avaliação Mensal Consolidada -->
-    <section class="panel" id="panelMonthly">
+    <!-- Menu Avaliação Mensal: começa oculto -->
+    <section class="panel section-hidden" id="panelMonthly">
       <h2 class="panel-title">
         <span>Avaliação Mensal &amp; Histórico de Semanas</span>
         <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
@@ -815,57 +814,17 @@
       </div>
     </section>
 
-    <!-- Configuração Firebase e Instalação no Celular (começa oculta por padrão) -->
-    <section class="panel section-hidden" id="panelFirebase">
-      <h2 class="panel-title">
-        <span>Sincronização Firebase &amp; Instalação (PWA)</span>
-        <span id="firebaseStatusBadge" class="sync-pill warn">Modo Local</span>
-      </h2>
-
-      <div class="firebase-config-grid">
-        <div class="field">
-          <label for="fbApiKey">apiKey</label>
-          <input type="text" id="fbApiKey" placeholder="AIza..." autocomplete="off" />
-        </div>
-        <div class="field">
-          <label for="fbAuthDomain">authDomain</label>
-          <input type="text" id="fbAuthDomain" placeholder="seu-projeto.firebaseapp.com" autocomplete="off" />
-        </div>
-        <div class="field">
-          <label for="fbProjectId">projectId</label>
-          <input type="text" id="fbProjectId" placeholder="seu-projeto-id" autocomplete="off" />
-        </div>
-        <div class="field">
-          <label for="fbAppId">appId</label>
-          <input type="text" id="fbAppId" placeholder="1:123456:web:abcdef" autocomplete="off" />
-        </div>
-        <div class="field">
-          <label for="fbDocId">Código / Espaço de sincronização</label>
-          <input type="text" id="fbDocId" placeholder="Ex: rotina-casa-01" autocomplete="off" />
-        </div>
-      </div>
-
-      <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-        <button type="button" class="btn btn-ok" id="btnConnectFirebase">Conectar e Sincronizar Firebase</button>
-        <button type="button" class="btn btn-light" id="btnPullFirebase">Baixar da Nuvem Agora</button>
-        <button type="button" class="btn btn-light" id="btnPushFirebase">Enviar para Nuvem Agora</button>
-        <button type="button" class="btn btn-light" id="btnShowInstallGuide">Como Instalar no Celular</button>
-      </div>
-
-      <div class="helper-note" id="installGuideBox">
-        <strong>Instalação sem arquivos extras:</strong> o app gera automaticamente um manifesto e um Service Worker em memória. No Chrome (Android), toque em <strong>⋮ &rarr; Instalar aplicativo</strong> ou <strong>Adicionar à tela inicial</strong>. No Safari (iPhone), toque em <strong>Compartilhar &rarr; Adicionar à Tela de Início</strong>.
-      </div>
-    </section>
-  </div>
-
   <script type="module">
     import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
     import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-    const STORAGE_KEY = "rotina_contador_pontos_v4";
-    const API_KEY_STORAGE = "rotina_gemini_api_key_v1";
-    const FB_CONFIG_STORAGE = "rotina_firebase_config_v1";
+    const STORAGE_KEY = "pontos_mj_state_v1";
+    const API_KEY_STORAGE = "pontos_mj_gemini_key_v1";
+    const FB_CONFIG_STORAGE = "pontos_mj_firebase_config_v1";
+    const INSTALL_DISMISSED_KEY = "pontos_mj_install_dismissed_v1";
+    const EMBEDDED_SYNC_CODE = "AQ.Ab8RN6LhCtOFo6vhQR6TpQ2kkcfJxDJmf1wEX4GekcSZ6oQNpQ";
+    const DAYS = ["SEG", "TER", "QUA", "QUI", "SEX"];
+
     const EMBEDDED_FIREBASE_CONFIG = {
       apiKey: "AIzaSyBfWU20MZenfiJubpCClzD3HvIGvCeLUZ8",
       authDomain: "pontosmj.firebaseapp.com",
@@ -873,73 +832,31 @@
       storageBucket: "pontosmj.firebasestorage.app",
       messagingSenderId: "252069858160",
       appId: "1:252069858160:web:18c68feeb404e61e86ddb5",
-      docId: "rotina-mj-01"
+      docId: "estado"
     };
-    const INSTALL_DISMISSED_KEY = "rotina_install_dismissed_v1";
-    const DAYS = ["SEG", "TER", "QUA", "QUI", "SEX"];
 
-    const DEFAULT_TASKS = [
-      { id: 1, name: "Acordar", weight: 1, marks: ["", "", "", "", ""] },
-      { id: 2, name: "Higiene, uniforme, café da manhã e mochila pronta", weight: 1, marks: ["", "", "", "", ""] },
-      { id: 3, name: "Sair para a escola", weight: 1, marks: ["", "", "", "", ""] },
-      { id: 4, name: "Chegar em casa", weight: 1, marks: ["", "", "", "", ""] },
-      { id: 5, name: "Banho e lanche", weight: 1, marks: ["", "", "", "", ""] },
-      { id: 6, name: "Revisar conteúdos ou fazer a tarefa de casa", weight: 1, marks: ["", "", "", "", ""] },
-      { id: 7, name: "Guardar os pratos", weight: 1, marks: ["", "", "", "", ""] },
-      { id: 8, name: "Organizar mochila e materiais da escola", weight: 1, marks: ["", "", "", "", ""] },
-      { id: 9, name: "Passear com a Nina", weight: 1, marks: ["", "", "", "", ""] },
-      { id: 10, name: "Limpar o espaço da Nina", weight: 1, marks: ["", "", "", "", ""] },
-      { id: 11, name: "Tempo livre (TV, brincar, desenhar, ler...)", weight: 1, marks: ["", "", "", "", ""] },
-      { id: 12, name: "Higiene noturna", weight: 1, marks: ["", "", "", "", ""] },
-      { id: 13, name: "Dormir (luzes apagadas)", weight: 1, marks: ["", "", "", "", ""] }
-    ];
-
-    const INITIAL_STATE = {
+    const EMPTY_STATE = {
       weightX: 1,
       weightDash: 0,
       ratePerPoint: 0.5,
       moneySource: "done",
       editingWeekId: null,
-      tasks: structuredClone(DEFAULT_TASKS),
+      tasks: [],
       savedWeeks: []
     };
 
-    let state = loadState();
+    let state = loadLocalState();
     let currentImageDataUrl = null;
     let deferredInstallPrompt = null;
     let fbDb = null;
-    let fbUser = null;
-    let fbActiveDocId = "";
+    let fbActiveDocId = EMBEDDED_FIREBASE_CONFIG.docId;
     let fbSyncTimer = null;
     let applyingRemoteState = false;
 
-    function setupDynamicPWA() {
+    function setupServiceWorker() {
       try {
-        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="38" fill="#1e3a8a"/><text x="96" y="118" font-size="88" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-weight="bold">✓</text></svg>`;
-        const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(iconSvg);
-        const manifest = {
-          name: "Leitor de Rotina & Contador de Pontos",
-          short_name: "Rotina Pontos",
-          start_url: "./",
-          display: "standalone",
-          background_color: "#f4f6fb",
-          theme_color: "#1e3a8a",
-          icons: [{ src: iconUrl, sizes: "192x192", type: "image/svg+xml" }]
-        };
-        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
-        const manifestLink = document.createElement("link");
-        manifestLink.rel = "manifest";
-        manifestLink.href = URL.createObjectURL(manifestBlob);
-        document.head.appendChild(manifestLink);
-
-        const appleLink = document.createElement("link");
-        appleLink.rel = "apple-touch-icon";
-        appleLink.href = iconUrl;
-        document.head.appendChild(appleLink);
-
         if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
           const swCode = `
-            const CACHE_NAME = "rotina-pontos-shell-v1";
             self.addEventListener("install", (event) => {
               event.waitUntil(self.skipWaiting());
             });
@@ -995,8 +912,8 @@
     }
 
     function normalizeStateData(parsed) {
-      if (!parsed || !Array.isArray(parsed.tasks) || parsed.tasks.length === 0) {
-        return structuredClone(INITIAL_STATE);
+      if (!parsed || typeof parsed !== "object") {
+        return structuredClone(EMPTY_STATE);
       }
       return {
         weightX: parsed.weightX ?? 1,
@@ -1004,26 +921,28 @@
         ratePerPoint: parsed.ratePerPoint ?? 0.5,
         moneySource: parsed.moneySource === "diff" ? "diff" : "done",
         editingWeekId: null,
-        tasks: parsed.tasks.map((t, idx) => ({
-          id: t.id ?? idx + 1,
-          name: String(t.name ?? `Atividade ${idx + 1}`),
-          weight: t.weight ?? 1,
-          marks: Array.from({ length: 5 }, (_, i) => {
-            const m = t.marks?.[i];
-            return m === "X" || m === "-" ? m : "";
-          })
-        })),
+        tasks: Array.isArray(parsed.tasks)
+          ? parsed.tasks.map((t, idx) => ({
+              id: t.id ?? idx + 1,
+              name: String(t.name ?? `Atividade ${idx + 1}`),
+              weight: t.weight ?? 1,
+              marks: Array.from({ length: 5 }, (_, i) => {
+                const m = t.marks?.[i];
+                return m === "X" || m === "-" ? m : "";
+              })
+            }))
+          : [],
         savedWeeks: Array.isArray(parsed.savedWeeks) ? parsed.savedWeeks : []
       };
     }
 
-    function loadState() {
+    function loadLocalState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("rotina_contador_pontos_v3") || localStorage.getItem("rotina_contador_pontos_v2");
-        if (!raw) return structuredClone(INITIAL_STATE);
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(EMPTY_STATE);
         return normalizeStateData(JSON.parse(raw));
       } catch {
-        return structuredClone(INITIAL_STATE);
+        return structuredClone(EMPTY_STATE);
       }
     }
 
@@ -1034,13 +953,14 @@
       el.className = `sync-pill ${mode}`;
     }
 
-    function getFirebaseFormConfig() {
+    function getFirebaseConfig(overrideCfg = null) {
+      const base = overrideCfg || EMBEDDED_FIREBASE_CONFIG;
       return {
-        apiKey: document.getElementById("fbApiKey").value.trim(),
-        authDomain: document.getElementById("fbAuthDomain").value.trim(),
-        projectId: document.getElementById("fbProjectId").value.trim(),
-        appId: document.getElementById("fbAppId").value.trim(),
-        docId: document.getElementById("fbDocId").value.trim() || "rotina-padrao"
+        apiKey: (base.apiKey || EMBEDDED_FIREBASE_CONFIG.apiKey).trim(),
+        authDomain: (base.authDomain || EMBEDDED_FIREBASE_CONFIG.authDomain).trim(),
+        projectId: (base.projectId || EMBEDDED_FIREBASE_CONFIG.projectId).trim(),
+        appId: (base.appId || EMBEDDED_FIREBASE_CONFIG.appId).trim(),
+        docId: (base.docId || "estado").trim() || "estado"
       };
     }
 
@@ -1060,17 +980,18 @@
       }
     }
 
-    function getDocPath(uid, docId) {
-      const cleanDocId = (docId || "rotina-padrao").replace(/[^a-zA-Z0-9_-]/g, "_");
-      return `users/${uid}/rotinas/${cleanDocId}`;
+    function getDocPath(docId) {
+      const cleanDocId = (docId || "estado").replace(/[^a-zA-Z0-9_-]/g, "_");
+      return `pontos_mj/${cleanDocId}`;
     }
 
     async function pushStateToFirebase(showFeedback = false) {
-      if (!fbDb || !fbUser) return;
+      if (!fbDb) return;
       try {
-        const path = getDocPath(fbUser.uid, fbActiveDocId);
+        const path = getDocPath(fbActiveDocId);
         const docRef = doc(fbDb, path);
         const payload = {
+          syncCode: EMBEDDED_SYNC_CODE,
           weightX: state.weightX,
           weightDash: state.weightDash,
           ratePerPoint: state.ratePerPoint,
@@ -1082,54 +1003,47 @@
         await setDoc(docRef, payload, { merge: true });
         setFirebaseBadge("Sincronizado", "synced");
         if (showFeedback) {
-          setStatus("Dados enviados para o Firebase com sucesso.", "ok");
+          setStatus("Dados enviados para o Firestore.", "ok");
         }
       } catch (err) {
-        setFirebaseBadge("Erro na nuvem", "warn");
+        setFirebaseBadge("Erro Firestore", "warn");
         if (showFeedback) {
-          setStatus(`Erro ao enviar para o Firebase: ${err.message}`, "err");
+          setStatus(`Erro ao enviar para o Firestore: ${err.message}`, "err");
         }
       }
     }
 
     async function pullStateFromFirebase(showFeedback = false) {
-      if (!fbDb || !fbUser) return;
+      if (!fbDb) return;
       try {
-        const path = getDocPath(fbUser.uid, fbActiveDocId);
+        const path = getDocPath(fbActiveDocId);
         const docRef = doc(fbDb, path);
         const snap = await getDoc(docRef);
-        if (snap.exists()) {
-          applyingRemoteState = true;
-          state = normalizeStateData(snap.data());
-          try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-          } catch {}
-          syncInputsFromState();
-          renderTable();
-          recalculateTotals();
-          renderMonthlyHistory();
-          applyingRemoteState = false;
-          setFirebaseBadge("Sincronizado", "synced");
-          if (showFeedback) {
-            setStatus("Dados carregados da nuvem Firebase.", "ok");
-          }
-        } else {
-          await pushStateToFirebase(false);
-          if (showFeedback) {
-            setStatus("Espaço criado no Firebase com seus dados atuais.", "ok");
-          }
+        applyingRemoteState = true;
+        state = snap.exists() ? normalizeStateData(snap.data()) : structuredClone(EMPTY_STATE);
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {}
+        syncInputsFromState();
+        renderTable();
+        recalculateTotals();
+        renderMonthlyHistory();
+        applyingRemoteState = false;
+        setFirebaseBadge("Sincronizado", "synced");
+        if (showFeedback) {
+          setStatus(snap.exists() ? "Dados carregados do Firestore." : "Firestore vazio/zerado carregado.", "ok");
         }
       } catch (err) {
         applyingRemoteState = false;
-        setFirebaseBadge("Erro na nuvem", "warn");
+        setFirebaseBadge("Erro Firestore", "warn");
         if (showFeedback) {
-          setStatus(`Erro ao baixar do Firebase: ${err.message}`, "err");
+          setStatus(`Erro ao ler do Firestore: ${err.message}`, "err");
         }
       }
     }
 
     function scheduleFirebasePush() {
-      if (applyingRemoteState || !fbDb || !fbUser) return;
+      if (applyingRemoteState || !fbDb) return;
       setFirebaseBadge("Salvando...", "warn");
       clearTimeout(fbSyncTimer);
       fbSyncTimer = setTimeout(() => {
@@ -1144,11 +1058,11 @@
       scheduleFirebasePush();
     }
 
-    async function connectFirebase(autoConnect = false) {
-      const cfg = getFirebaseFormConfig();
+    async function connectFirebase(autoConnect = false, overrideCfg = null) {
+      const cfg = getFirebaseConfig(overrideCfg);
       if (!cfg.apiKey || !cfg.projectId || !cfg.appId) {
         if (!autoConnect) {
-          setStatus("Preencha pelo menos apiKey, projectId e appId do Firebase.", "err");
+          setStatus("Preencha apiKey, projectId e appId do Firebase.", "err");
         }
         return;
       }
@@ -1158,7 +1072,7 @@
       setFirebaseBadge("Conectando...", "warn");
 
       try {
-        const appName = `rotina_app_${cfg.projectId}`;
+        const appName = `pontos_mj_app_${cfg.projectId}`;
         const app = getApps().some((a) => a.name === appName)
           ? getApp(appName)
           : initializeApp({
@@ -1168,28 +1082,11 @@
               appId: cfg.appId
             }, appName);
 
-        const auth = getAuth(app);
         fbDb = getFirestore(app);
-
-        await new Promise((resolve, reject) => {
-          const unsub = onAuthStateChanged(auth, async (user) => {
-            if (user) {
-              fbUser = user;
-              unsub();
-              resolve(user);
-            }
-          });
-          signInAnonymously(auth).catch((err) => {
-            unsub();
-            reject(err);
-          });
-        });
-
         await pullStateFromFirebase(!autoConnect);
       } catch (err) {
         fbDb = null;
-        fbUser = null;
-        setFirebaseBadge("Falha Firebase", "warn");
+        setFirebaseBadge("Sem conexão", "warn");
         if (!autoConnect) {
           setStatus(`Falha ao conectar no Firebase: ${err.message}`, "err");
         }
@@ -1404,6 +1301,18 @@ Retorne APENAS um JSON válido no formato:
     function renderTable() {
       const tbody = document.getElementById("tasksBody");
       tbody.innerHTML = "";
+
+      if (state.tasks.length === 0) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 10;
+        td.style.padding = "18px";
+        td.style.color = "var(--muted)";
+        td.textContent = "Nenhuma atividade cadastrada. Toque em '+ Adicionar Atividade' ou leia uma foto.";
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+        return;
+      }
 
       state.tasks.forEach((task, rIdx) => {
         const tr = document.createElement("tr");
@@ -1632,7 +1541,7 @@ Retorne APENAS um JSON válido no formato:
         td.colSpan = 8;
         td.style.padding = "16px";
         td.style.color = "var(--muted)";
-        td.textContent = "Nenhuma semana salva ainda. Após ler ou preencher a semana, clique em 'Salvar Semana no Mês'.";
+        td.textContent = "Nenhuma semana salva.";
         tr.appendChild(td);
         tbody.appendChild(tr);
         return;
@@ -1689,7 +1598,6 @@ Retorne APENAS um JSON válido no formato:
         loadBtn.type = "button";
         loadBtn.className = "btn btn-light btn-sm";
         loadBtn.textContent = "Abrir";
-        loadBtn.title = "Carregar esta semana na grade para visualizar ou editar";
         loadBtn.addEventListener("click", () => {
           state.tasks = structuredClone(wk.tasks);
           state.weightX = wk.weightX ?? state.weightX;
@@ -1708,7 +1616,6 @@ Retorne APENAS um JSON válido no formato:
           renderTable();
           recalculateTotals();
           window.scrollTo({ top: 0, behavior: "smooth" });
-          setStatus(`Semana "${wk.label}" carregada na grade para visualização/edição.`, "ok");
         });
 
         const delBtn = document.createElement("button");
@@ -1723,7 +1630,6 @@ Retorne APENAS um JSON válido no formato:
           }
           saveState();
           renderMonthlyHistory();
-          setStatus(`Semana "${wk.label}" removida do histórico.`, "ok");
         });
 
         wrap.appendChild(loadBtn);
@@ -1749,6 +1655,14 @@ Retorne APENAS um JSON válido no formato:
       if (!sec) return;
       sec.classList.toggle("section-hidden", !visible);
       syncSectionButton(sectionId);
+    }
+
+    function initDefaultMenusState() {
+      setSectionVisible("panelPhoto", false);
+      setSectionVisible("panelGrid", true);
+      setSectionVisible("panelSaveWeek", false);
+      setSectionVisible("panelWeights", false);
+      setSectionVisible("panelMonthly", false);
     }
 
     function bindSectionButtons() {
@@ -1778,24 +1692,11 @@ Retorne APENAS um JSON válido no formato:
         } catch {}
       });
 
-      const savedFbCfg = loadFirebaseConfigFromStorage() || EMBEDDED_FIREBASE_CONFIG;
-      if (savedFbCfg) {
-        document.getElementById("fbApiKey").value = savedFbCfg.apiKey || EMBEDDED_FIREBASE_CONFIG.apiKey;
-        document.getElementById("fbAuthDomain").value = savedFbCfg.authDomain || EMBEDDED_FIREBASE_CONFIG.authDomain;
-        document.getElementById("fbProjectId").value = savedFbCfg.projectId || EMBEDDED_FIREBASE_CONFIG.projectId;
-        document.getElementById("fbAppId").value = savedFbCfg.appId || EMBEDDED_FIREBASE_CONFIG.appId;
-        document.getElementById("fbDocId").value = savedFbCfg.docId || EMBEDDED_FIREBASE_CONFIG.docId;
-        connectFirebase(true);
-      }
-
-      document.getElementById("btnConnectFirebase").addEventListener("click", () => connectFirebase(false));
-      document.getElementById("btnPullFirebase").addEventListener("click", () => pullStateFromFirebase(true));
-      document.getElementById("btnPushFirebase").addEventListener("click", () => pushStateToFirebase(true));
-
-      document.getElementById("btnShowInstallGuide").addEventListener("click", () => {
-        const box = document.getElementById("installGuideBox");
-        box.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      });
+      const activeCfg = {
+        ...EMBEDDED_FIREBASE_CONFIG,
+        docId: "estado"
+      };
+      connectFirebase(true, activeCfg);
 
       window.addEventListener("beforeinstallprompt", (e) => {
         e.preventDefault();
@@ -1811,8 +1712,6 @@ Retorne APENAS um JSON válido no formato:
 
       document.getElementById("btnInstallApp").addEventListener("click", async () => {
         if (!deferredInstallPrompt) {
-          setSectionVisible("panelFirebase", true);
-          setStatus("Use o menu do navegador (⋮ ou Compartilhar) e toque em 'Adicionar à tela inicial'.", "ok");
           return;
         }
         deferredInstallPrompt.prompt();
@@ -1847,7 +1746,7 @@ Retorne APENAS um JSON válido no formato:
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = `rotina-historico-${getCurrentYearMonth()}.json`;
+        a.download = `pontos-mj-${getCurrentYearMonth()}.json`;
         a.click();
         URL.revokeObjectURL(url);
       });
@@ -1951,7 +1850,7 @@ Retorne APENAS um JSON válido no formato:
         saveState();
         renderTable();
         recalculateTotals();
-        setStatus("Todas as marcações foram limpas para iniciar nova leitura.", "ok");
+        setStatus("Todas as marcações foram limpas.", "ok");
       });
 
       document.getElementById("btnAddRow").addEventListener("click", () => {
@@ -1971,12 +1870,13 @@ Retorne APENAS um JSON válido no formato:
         saveState();
         renderTable();
         recalculateTotals();
-        setStatus("Todos os pesos de atividade foram definidos como 1.", "ok");
+        setStatus("Todos os pesos foram definidos como 1.", "ok");
       });
     }
 
-    setupDynamicPWA();
+    setupServiceWorker();
     bindEvents();
+    initDefaultMenusState();
     renderTable();
     recalculateTotals();
     renderMonthlyHistory();
