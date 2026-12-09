@@ -1,0 +1,1983 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Rotina Pontos" />
+  <title>Leitor de Rotina &amp; Contador de Pontos</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --ink: #172033;
+      --muted: #5a657d;
+      --line: #dfe5f0;
+      --accent: #2b59c3;
+      --accent-soft: #eef3ff;
+      --ok: #197a4c;
+      --ok-bg: #e7f6ee;
+      --bad: #b91c1c;
+      --bad-bg: #fee2e2;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+      touch-action: manipulation;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px 14px 56px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e3a8a, #2b59c3);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    header h1 {
+      margin: 0 0 3px;
+      font-size: 1.25rem;
+    }
+
+    header p {
+      margin: 0;
+      font-size: 0.84rem;
+      opacity: 0.92;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 11px;
+      padding: 10px 14px;
+      min-height: 42px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn:hover:not(:disabled) { filter: brightness(0.96); }
+    .btn:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .btn-light {
+      background: #fff;
+      color: var(--ink);
+      border-color: var(--line);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.28);
+      min-width: 44px;
+      min-height: 44px;
+      padding: 8px 11px;
+    }
+
+    .btn-ghost.active-toggle {
+      background: #fff;
+      color: #1e3a8a;
+      border-color: #fff;
+    }
+
+    .btn-ok {
+      background: var(--ok);
+      color: #fff;
+    }
+
+    .btn-danger {
+      background: var(--bad-bg);
+      color: var(--bad);
+      border-color: #fecaca;
+    }
+
+    .btn-sm {
+      padding: 7px 11px;
+      min-height: 36px;
+      font-size: 0.82rem;
+      border-radius: 9px;
+    }
+
+    .section-hidden {
+      display: none !important;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .panel-title {
+      margin: 0 0 12px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #eef3ff;
+      color: #1e3a8a;
+    }
+
+    .sync-pill.synced {
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+
+    .sync-pill.warn {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .upload-grid {
+      display: grid;
+      grid-template-columns: 1fr 240px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 780px) {
+      .upload-grid { grid-template-columns: 1fr; }
+    }
+
+    .dropzone {
+      border: 2px dashed #b7c6e6;
+      background: #f9fbff;
+      border-radius: 12px;
+      padding: 14px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .file-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .file-label {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .file-label input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+
+    .direct-file-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .direct-file-row input[type="file"] {
+      font-size: 0.82rem;
+      max-width: 100%;
+    }
+
+    .preview-box {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #f8fafc;
+      padding: 10px;
+      text-align: center;
+      min-height: 140px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .preview-box img {
+      max-width: 100%;
+      max-height: 200px;
+      border-radius: 8px;
+      object-fit: contain;
+    }
+
+    .preview-empty {
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    .status-msg {
+      margin-top: 8px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .status-msg.ok { color: var(--ok); font-weight: 600; }
+    .status-msg.err { color: var(--bad); font-weight: 600; }
+
+    .weights-bar, .week-save-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      font-size: 0.94rem;
+      color: var(--ink);
+      background: #fff;
+      font-family: inherit;
+    }
+
+    .field input:focus, .field select:focus, .field textarea:focus {
+      outline: 2px solid rgba(43, 89, 195, 0.25);
+      border-color: var(--accent);
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+
+    .stat-card .label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-card .value {
+      font-size: 1.5rem;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    .stat-card .sub {
+      margin-top: 4px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .stat-done .value { color: var(--ok); }
+    .stat-undone .value { color: var(--bad); }
+    .stat-diff .value { color: var(--accent); }
+    .stat-money {
+      background: linear-gradient(135deg, #ecfdf5, #f0fdf4);
+      border-color: #a7f3d0;
+    }
+    .stat-money .value { color: #065f46; }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge-x {
+      display: inline-grid;
+      place-items: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--ok-bg);
+      color: var(--ok);
+      font-weight: 800;
+      font-size: 0.8rem;
+    }
+
+    .badge-dash {
+      display: inline-grid;
+      place-items: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--bad-bg);
+      color: var(--bad);
+      font-weight: 800;
+      font-size: 0.8rem;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 760px;
+      background: #fff;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--line);
+      padding: 8px;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    th {
+      background: #f8fafc;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    td.task-cell, th.task-col {
+      text-align: left;
+      min-width: 210px;
+    }
+
+    .task-name-input {
+      width: 100%;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      padding: 6px 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--ink);
+      background: transparent;
+    }
+
+    .task-name-input:hover, .task-name-input:focus {
+      border-color: #cbd5e1;
+      background: #fff;
+      outline: none;
+    }
+
+    .weight-input {
+      width: 72px;
+      padding: 7px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      text-align: center;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .weight-input:focus {
+      outline: 2px solid rgba(43, 89, 195, 0.25);
+      border-color: var(--accent);
+    }
+
+    .mark-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 9px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-weight: 800;
+      font-size: 0.98rem;
+      cursor: pointer;
+      transition: transform 0.06s;
+    }
+
+    .mark-btn:active { transform: scale(0.94); }
+
+    .mark-btn.m-x {
+      background: var(--ok-bg);
+      color: var(--ok);
+      border-color: #86efac;
+    }
+
+    .mark-btn.m-dash {
+      background: var(--bad-bg);
+      color: var(--bad);
+      border-color: #fca5a5;
+    }
+
+    .mark-btn.m-empty {
+      background: #f8fafc;
+      color: #94a3b8;
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 6px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .monthly-banner {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 10px;
+    }
+
+    .mini-kpi {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .mini-kpi .k-lbl {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .mini-kpi .k-val {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .pill-month {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .history-actions {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .install-banner {
+      background: #eef3ff;
+      border: 1px solid #bfd0f7;
+      color: #1e3a8a;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.86rem;
+    }
+
+    .firebase-config-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .helper-note {
+      font-size: 0.8rem;
+      color: var(--muted);
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Leitor de Rotina &amp; Contador de Pontos</h1>
+        <p><strong>X</strong> = Fez &nbsp;|&nbsp; <strong>&mdash;</strong> = Não fez &nbsp;|&nbsp; Leitura semanal e fechamento mensal</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn btn-ghost" id="btnClearMarks" title="Limpar marcações">Limpar Marcações</button>
+        <button type="button" class="btn btn-ghost" data-section-btn="panelPhoto" title="Área de foto e leitura por IA">📷</button>
+        <button type="button" class="btn btn-ghost" data-section-btn="panelGrid" title="Grade de atividades e marcações">📋</button>
+        <button type="button" class="btn btn-ghost" data-section-btn="panelSaveWeek" title="Guardar semana no mês">💾</button>
+        <button type="button" class="btn btn-ghost" data-section-btn="panelWeights" title="Pesos e valor em reais">⚖️</button>
+        <button type="button" class="btn btn-ghost" data-section-btn="panelMonthly" title="Avaliação mensal e histórico">📅</button>
+        <button type="button" class="btn btn-ghost" data-section-btn="panelFirebase" title="Configuração Firebase e instalação">☁️</button>
+      </div>
+    </header>
+
+    <div class="install-banner section-hidden" id="installBanner">
+      <span><strong>Instalar aplicativo:</strong> adicione este painel à tela inicial do celular para abrir como app.</span>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button type="button" class="btn btn-sm" id="btnInstallApp">Instalar App</button>
+        <button type="button" class="btn btn-light btn-sm" id="btnDismissInstall">Agora não</button>
+      </div>
+    </div>
+
+    <!-- Seção Foto: começa oculta por padrão -->
+    <section class="panel section-hidden" id="panelPhoto">
+      <h2 class="panel-title">
+        <span>Foto do Quadro</span>
+        <span style="font-size:0.8rem; font-weight:500; color:var(--muted);">Use a câmera, escolha da galeria ou cole imagem</span>
+      </h2>
+      <div class="upload-grid">
+        <div class="dropzone" id="dropzone">
+          <div class="file-actions">
+            <label class="btn file-label">
+              Escolher Foto / Galeria
+              <input type="file" id="fileGallery" accept="image/*,.jpg,.jpeg,.png,.webp,.heic,.heif" />
+            </label>
+            <label class="btn btn-light file-label">
+              Tirar Foto
+              <input type="file" id="fileCamera" accept="image/*" capture="environment" />
+            </label>
+            <button type="button" class="btn" id="btnReadPhoto">Ler Foto com IA</button>
+          </div>
+
+          <div class="direct-file-row">
+            <span>Seletor direto:</span>
+            <input type="file" id="fileDirect" accept="image/*,.jpg,.jpeg,.png,.webp,.heic,.heif" />
+          </div>
+
+          <div class="field" style="max-width:420px;">
+            <label for="apiKeyInput">Chave Gemini API (salva localmente no celular)</label>
+            <input type="password" id="apiKeyInput" placeholder="Cole sua chave da Gemini API..." autocomplete="off" />
+          </div>
+
+          <div id="statusMsg" class="status-msg">Selecione ou tire uma foto para ler automaticamente.</div>
+        </div>
+
+        <div class="preview-box" id="previewBox">
+          <div class="preview-empty" id="previewEmpty">Nenhuma foto selecionada</div>
+          <img id="previewImg" alt="Pré-visualização da foto" style="display:none;" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Cards da Semana Atual (sempre visíveis) -->
+    <section class="cards">
+      <div class="stat-card stat-done">
+        <div class="label">Semana Atual &bull; Fez (X)</div>
+        <div class="value" id="cardDonePts">0</div>
+        <div class="sub" id="cardDoneCount">0 marcações de X</div>
+      </div>
+
+      <div class="stat-card stat-undone">
+        <div class="label">Semana Atual &bull; Não Fez (&mdash;)</div>
+        <div class="value" id="cardUndonePts">0</div>
+        <div class="sub" id="cardUndoneCount">0 marcações de &mdash;</div>
+      </div>
+
+      <div class="stat-card stat-diff">
+        <div class="label">Diferença (Fez &minus; Não Fez)</div>
+        <div class="value" id="cardDiffPts">0</div>
+        <div class="sub" id="cardDiffCount">Diferença de marcações: 0</div>
+      </div>
+
+      <div class="stat-card stat-money">
+        <div class="label">Valor da Semana (R$)</div>
+        <div class="value" id="cardMoney">R$ 0,00</div>
+        <div class="sub" id="cardMoneyFormula">Base: 0 pts &times; R$ 0,50</div>
+      </div>
+    </section>
+
+    <!-- Grade de Atividades -->
+    <section class="panel" id="panelGrid">
+      <h2 class="panel-title">
+        <span>Atividades e Marcações (Seg a Sex)</span>
+        <button type="button" class="btn btn-light btn-sm" id="btnAddRow">+ Adicionar Atividade</button>
+      </h2>
+
+      <div class="legend">
+        <span><i class="badge-x">X</i> Fez</span>
+        <span><i class="badge-dash">&mdash;</i> Não fez</span>
+        <span style="color:var(--muted);">Toque na célula para alternar: X &rarr; &mdash; &rarr; vazio</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="task-col">Atividade</th>
+              <th>Peso</th>
+              <th>SEG</th>
+              <th>TER</th>
+              <th>QUA</th>
+              <th>QUI</th>
+              <th>SEX</th>
+              <th>Fez (X)</th>
+              <th>Não fez (&mdash;)</th>
+              <th>Ação</th>
+            </tr>
+          </thead>
+          <tbody id="tasksBody"></tbody>
+        </table>
+      </div>
+
+      <div class="row-actions">
+        <button type="button" class="btn btn-light btn-sm" id="btnEqualizeWeights">Igualar todos os pesos a 1</button>
+      </div>
+    </section>
+
+    <!-- Salvar Semana no Histórico Mensal -->
+    <section class="panel" id="panelSaveWeek">
+      <h2 class="panel-title">
+        <span>Guardar Semana no Histórico Mensal</span>
+        <span id="editingBadge" style="font-size:0.8rem; font-weight:600; color:var(--accent);"></span>
+      </h2>
+      <div class="week-save-bar">
+        <div class="field">
+          <label for="weekMonthInput">Mês de referência</label>
+          <input type="month" id="weekMonthInput" />
+        </div>
+        <div class="field">
+          <label for="weekLabelInput">Identificação da semana</label>
+          <input type="text" id="weekLabelInput" placeholder="Ex: Semana 1 (01 a 05/12)" />
+        </div>
+        <div class="field">
+          <label for="weekNotesInput">Observação (opcional)</label>
+          <input type="text" id="weekNotesInput" placeholder="Ex: Semana de provas" />
+        </div>
+        <div>
+          <button type="button" class="btn btn-ok" id="btnSaveWeek" style="width:100%; justify-content:center;">
+            Salvar Semana no Mês
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pesos e Regra de Reais (começa oculto por padrão) -->
+    <section class="panel section-hidden" id="panelWeights">
+      <h2 class="panel-title">Pesos e Valor em Reais</h2>
+      <div class="weights-bar">
+        <div class="field">
+          <label for="weightX">Peso global do X (Fez)</label>
+          <input type="text" inputmode="decimal" id="weightX" value="1" />
+        </div>
+        <div class="field">
+          <label for="weightDash">Peso global do &mdash; (Não fez)</label>
+          <input type="text" inputmode="decimal" id="weightDash" value="0" />
+        </div>
+        <div class="field">
+          <label for="ratePerPoint">Valor em R$ por ponto</label>
+          <input type="text" inputmode="decimal" id="ratePerPoint" value="0.5" />
+        </div>
+        <div class="field">
+          <label for="moneySourceSelect">Base do valor em R$</label>
+          <select id="moneySourceSelect">
+            <option value="done">Pontos do que Fez (X)</option>
+            <option value="diff">Diferença (Fez &minus; Não Fez)</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- Avaliação Mensal Consolidada -->
+    <section class="panel" id="panelMonthly">
+      <h2 class="panel-title">
+        <span>Avaliação Mensal &amp; Histórico de Semanas</span>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <select id="filterMonthSelect" style="padding:7px 10px; border:1px solid #cbd5e1; border-radius:8px; font-size:0.84rem; background:#fff;">
+            <option value="ALL">Todos os meses</option>
+          </select>
+          <button type="button" class="btn btn-light btn-sm" id="btnExportBackup">Exportar (.json)</button>
+          <label class="btn btn-light btn-sm file-label">
+            Importar
+            <input type="file" id="fileImportBackup" accept=".json,application/json" />
+          </label>
+        </div>
+      </h2>
+
+      <div class="monthly-banner">
+        <div class="mini-kpi">
+          <div class="k-lbl">Semanas Registradas</div>
+          <div class="k-val" id="mWeeksCount">0</div>
+        </div>
+        <div class="mini-kpi">
+          <div class="k-lbl">Total Fez (X) no Mês</div>
+          <div class="k-val" style="color:var(--ok);" id="mDonePts">0</div>
+        </div>
+        <div class="mini-kpi">
+          <div class="k-lbl">Total Não Fez (&mdash;) no Mês</div>
+          <div class="k-val" style="color:var(--bad);" id="mUndonePts">0</div>
+        </div>
+        <div class="mini-kpi">
+          <div class="k-lbl">Diferença Acumulada</div>
+          <div class="k-val" style="color:var(--accent);" id="mDiffPts">0</div>
+        </div>
+        <div class="mini-kpi" style="background:#f0fdf4; border-color:#a7f3d0;">
+          <div class="k-lbl">Total a Receber no Mês</div>
+          <div class="k-val" style="color:#065f46;" id="mTotalMoney">R$ 0,00</div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Mês</th>
+              <th class="task-col">Semana</th>
+              <th>Fez (X)</th>
+              <th>Não fez (&mdash;)</th>
+              <th>Diferença</th>
+              <th>Valor (R$)</th>
+              <th>Observação</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Configuração Firebase e Instalação no Celular (começa oculta por padrão) -->
+    <section class="panel section-hidden" id="panelFirebase">
+      <h2 class="panel-title">
+        <span>Sincronização Firebase &amp; Instalação (PWA)</span>
+        <span id="firebaseStatusBadge" class="sync-pill warn">Modo Local</span>
+      </h2>
+
+      <div class="firebase-config-grid">
+        <div class="field">
+          <label for="fbApiKey">apiKey</label>
+          <input type="text" id="fbApiKey" placeholder="AIza..." autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="fbAuthDomain">authDomain</label>
+          <input type="text" id="fbAuthDomain" placeholder="seu-projeto.firebaseapp.com" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="fbProjectId">projectId</label>
+          <input type="text" id="fbProjectId" placeholder="seu-projeto-id" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="fbAppId">appId</label>
+          <input type="text" id="fbAppId" placeholder="1:123456:web:abcdef" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="fbDocId">Código / Espaço de sincronização</label>
+          <input type="text" id="fbDocId" placeholder="Ex: rotina-casa-01" autocomplete="off" />
+        </div>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+        <button type="button" class="btn btn-ok" id="btnConnectFirebase">Conectar e Sincronizar Firebase</button>
+        <button type="button" class="btn btn-light" id="btnPullFirebase">Baixar da Nuvem Agora</button>
+        <button type="button" class="btn btn-light" id="btnPushFirebase">Enviar para Nuvem Agora</button>
+        <button type="button" class="btn btn-light" id="btnShowInstallGuide">Como Instalar no Celular</button>
+      </div>
+
+      <div class="helper-note" id="installGuideBox">
+        <strong>Instalação sem arquivos extras:</strong> o app gera automaticamente um manifesto e um Service Worker em memória. No Chrome (Android), toque em <strong>⋮ &rarr; Instalar aplicativo</strong> ou <strong>Adicionar à tela inicial</strong>. No Safari (iPhone), toque em <strong>Compartilhar &rarr; Adicionar à Tela de Início</strong>.
+      </div>
+    </section>
+  </div>
+
+  <script type="module">
+    import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    const STORAGE_KEY = "rotina_contador_pontos_v4";
+    const API_KEY_STORAGE = "rotina_gemini_api_key_v1";
+    const FB_CONFIG_STORAGE = "rotina_firebase_config_v1";
+    const EMBEDDED_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBfWU20MZenfiJubpCClzD3HvIGvCeLUZ8",
+      authDomain: "pontosmj.firebaseapp.com",
+      projectId: "pontosmj",
+      storageBucket: "pontosmj.firebasestorage.app",
+      messagingSenderId: "252069858160",
+      appId: "1:252069858160:web:18c68feeb404e61e86ddb5",
+      docId: "rotina-mj-01"
+    };
+    const INSTALL_DISMISSED_KEY = "rotina_install_dismissed_v1";
+    const DAYS = ["SEG", "TER", "QUA", "QUI", "SEX"];
+
+    const DEFAULT_TASKS = [
+      { id: 1, name: "Acordar", weight: 1, marks: ["", "", "", "", ""] },
+      { id: 2, name: "Higiene, uniforme, café da manhã e mochila pronta", weight: 1, marks: ["", "", "", "", ""] },
+      { id: 3, name: "Sair para a escola", weight: 1, marks: ["", "", "", "", ""] },
+      { id: 4, name: "Chegar em casa", weight: 1, marks: ["", "", "", "", ""] },
+      { id: 5, name: "Banho e lanche", weight: 1, marks: ["", "", "", "", ""] },
+      { id: 6, name: "Revisar conteúdos ou fazer a tarefa de casa", weight: 1, marks: ["", "", "", "", ""] },
+      { id: 7, name: "Guardar os pratos", weight: 1, marks: ["", "", "", "", ""] },
+      { id: 8, name: "Organizar mochila e materiais da escola", weight: 1, marks: ["", "", "", "", ""] },
+      { id: 9, name: "Passear com a Nina", weight: 1, marks: ["", "", "", "", ""] },
+      { id: 10, name: "Limpar o espaço da Nina", weight: 1, marks: ["", "", "", "", ""] },
+      { id: 11, name: "Tempo livre (TV, brincar, desenhar, ler...)", weight: 1, marks: ["", "", "", "", ""] },
+      { id: 12, name: "Higiene noturna", weight: 1, marks: ["", "", "", "", ""] },
+      { id: 13, name: "Dormir (luzes apagadas)", weight: 1, marks: ["", "", "", "", ""] }
+    ];
+
+    const INITIAL_STATE = {
+      weightX: 1,
+      weightDash: 0,
+      ratePerPoint: 0.5,
+      moneySource: "done",
+      editingWeekId: null,
+      tasks: structuredClone(DEFAULT_TASKS),
+      savedWeeks: []
+    };
+
+    let state = loadState();
+    let currentImageDataUrl = null;
+    let deferredInstallPrompt = null;
+    let fbDb = null;
+    let fbUser = null;
+    let fbActiveDocId = "";
+    let fbSyncTimer = null;
+    let applyingRemoteState = false;
+
+    function setupDynamicPWA() {
+      try {
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="38" fill="#1e3a8a"/><text x="96" y="118" font-size="88" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-weight="bold">✓</text></svg>`;
+        const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(iconSvg);
+        const manifest = {
+          name: "Leitor de Rotina & Contador de Pontos",
+          short_name: "Rotina Pontos",
+          start_url: "./",
+          display: "standalone",
+          background_color: "#f4f6fb",
+          theme_color: "#1e3a8a",
+          icons: [{ src: iconUrl, sizes: "192x192", type: "image/svg+xml" }]
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+        const manifestLink = document.createElement("link");
+        manifestLink.rel = "manifest";
+        manifestLink.href = URL.createObjectURL(manifestBlob);
+        document.head.appendChild(manifestLink);
+
+        const appleLink = document.createElement("link");
+        appleLink.rel = "apple-touch-icon";
+        appleLink.href = iconUrl;
+        document.head.appendChild(appleLink);
+
+        if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+          const swCode = `
+            const CACHE_NAME = "rotina-pontos-shell-v1";
+            self.addEventListener("install", (event) => {
+              event.waitUntil(self.skipWaiting());
+            });
+            self.addEventListener("activate", (event) => {
+              event.waitUntil(self.clients.claim());
+            });
+            self.addEventListener("fetch", (event) => {
+              if (event.request.method !== "GET") return;
+              event.respondWith(
+                fetch(event.request).catch(() => caches.match(event.request))
+              );
+            });
+          `;
+          const swBlob = new Blob([swCode], { type: "application/javascript" });
+          navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+        }
+      } catch {}
+    }
+
+    function getCurrentYearMonth() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      return `${y}-${m}`;
+    }
+
+    function formatYearMonthBR(ym) {
+      if (!ym || !/^\d{4}-\d{2}$/.test(ym)) return ym || "Sem mês";
+      const [y, m] = ym.split("-");
+      const months = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+      return `${months[Number(m) - 1] || m}/${y}`;
+    }
+
+    function parseDec(val, fallback = 0) {
+      if (typeof val === "number") return Number.isFinite(val) ? val : fallback;
+      const cleaned = String(val ?? "").replace(",", ".").trim();
+      if (cleaned === "" || cleaned === "-" || cleaned === ".") return 0;
+      const num = Number(cleaned);
+      return Number.isFinite(num) ? num : fallback;
+    }
+
+    function fmtNum(n) {
+      if (!Number.isFinite(n)) return "0";
+      const rounded = Math.round(n * 10000) / 10000;
+      return String(rounded).replace(".", ",");
+    }
+
+    function fmtBRL(val) {
+      return (Number.isFinite(val) ? val : 0).toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL"
+      });
+    }
+
+    function normalizeStateData(parsed) {
+      if (!parsed || !Array.isArray(parsed.tasks) || parsed.tasks.length === 0) {
+        return structuredClone(INITIAL_STATE);
+      }
+      return {
+        weightX: parsed.weightX ?? 1,
+        weightDash: parsed.weightDash ?? 0,
+        ratePerPoint: parsed.ratePerPoint ?? 0.5,
+        moneySource: parsed.moneySource === "diff" ? "diff" : "done",
+        editingWeekId: null,
+        tasks: parsed.tasks.map((t, idx) => ({
+          id: t.id ?? idx + 1,
+          name: String(t.name ?? `Atividade ${idx + 1}`),
+          weight: t.weight ?? 1,
+          marks: Array.from({ length: 5 }, (_, i) => {
+            const m = t.marks?.[i];
+            return m === "X" || m === "-" ? m : "";
+          })
+        })),
+        savedWeeks: Array.isArray(parsed.savedWeeks) ? parsed.savedWeeks : []
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("rotina_contador_pontos_v3") || localStorage.getItem("rotina_contador_pontos_v2");
+        if (!raw) return structuredClone(INITIAL_STATE);
+        return normalizeStateData(JSON.parse(raw));
+      } catch {
+        return structuredClone(INITIAL_STATE);
+      }
+    }
+
+    function setFirebaseBadge(text, mode = "warn") {
+      const el = document.getElementById("firebaseStatusBadge");
+      if (!el) return;
+      el.textContent = text;
+      el.className = `sync-pill ${mode}`;
+    }
+
+    function getFirebaseFormConfig() {
+      return {
+        apiKey: document.getElementById("fbApiKey").value.trim(),
+        authDomain: document.getElementById("fbAuthDomain").value.trim(),
+        projectId: document.getElementById("fbProjectId").value.trim(),
+        appId: document.getElementById("fbAppId").value.trim(),
+        docId: document.getElementById("fbDocId").value.trim() || "rotina-padrao"
+      };
+    }
+
+    function saveFirebaseConfigToStorage(cfg) {
+      try {
+        localStorage.setItem(FB_CONFIG_STORAGE, JSON.stringify(cfg));
+      } catch {}
+    }
+
+    function loadFirebaseConfigFromStorage() {
+      try {
+        const raw = localStorage.getItem(FB_CONFIG_STORAGE);
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch {
+        return null;
+      }
+    }
+
+    function getDocPath(uid, docId) {
+      const cleanDocId = (docId || "rotina-padrao").replace(/[^a-zA-Z0-9_-]/g, "_");
+      return `users/${uid}/rotinas/${cleanDocId}`;
+    }
+
+    async function pushStateToFirebase(showFeedback = false) {
+      if (!fbDb || !fbUser) return;
+      try {
+        const path = getDocPath(fbUser.uid, fbActiveDocId);
+        const docRef = doc(fbDb, path);
+        const payload = {
+          weightX: state.weightX,
+          weightDash: state.weightDash,
+          ratePerPoint: state.ratePerPoint,
+          moneySource: state.moneySource,
+          tasks: state.tasks,
+          savedWeeks: state.savedWeeks,
+          updatedAt: new Date().toISOString()
+        };
+        await setDoc(docRef, payload, { merge: true });
+        setFirebaseBadge("Sincronizado", "synced");
+        if (showFeedback) {
+          setStatus("Dados enviados para o Firebase com sucesso.", "ok");
+        }
+      } catch (err) {
+        setFirebaseBadge("Erro na nuvem", "warn");
+        if (showFeedback) {
+          setStatus(`Erro ao enviar para o Firebase: ${err.message}`, "err");
+        }
+      }
+    }
+
+    async function pullStateFromFirebase(showFeedback = false) {
+      if (!fbDb || !fbUser) return;
+      try {
+        const path = getDocPath(fbUser.uid, fbActiveDocId);
+        const docRef = doc(fbDb, path);
+        const snap = await getDoc(docRef);
+        if (snap.exists()) {
+          applyingRemoteState = true;
+          state = normalizeStateData(snap.data());
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          } catch {}
+          syncInputsFromState();
+          renderTable();
+          recalculateTotals();
+          renderMonthlyHistory();
+          applyingRemoteState = false;
+          setFirebaseBadge("Sincronizado", "synced");
+          if (showFeedback) {
+            setStatus("Dados carregados da nuvem Firebase.", "ok");
+          }
+        } else {
+          await pushStateToFirebase(false);
+          if (showFeedback) {
+            setStatus("Espaço criado no Firebase com seus dados atuais.", "ok");
+          }
+        }
+      } catch (err) {
+        applyingRemoteState = false;
+        setFirebaseBadge("Erro na nuvem", "warn");
+        if (showFeedback) {
+          setStatus(`Erro ao baixar do Firebase: ${err.message}`, "err");
+        }
+      }
+    }
+
+    function scheduleFirebasePush() {
+      if (applyingRemoteState || !fbDb || !fbUser) return;
+      setFirebaseBadge("Salvando...", "warn");
+      clearTimeout(fbSyncTimer);
+      fbSyncTimer = setTimeout(() => {
+        pushStateToFirebase(false);
+      }, 600);
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {}
+      scheduleFirebasePush();
+    }
+
+    async function connectFirebase(autoConnect = false) {
+      const cfg = getFirebaseFormConfig();
+      if (!cfg.apiKey || !cfg.projectId || !cfg.appId) {
+        if (!autoConnect) {
+          setStatus("Preencha pelo menos apiKey, projectId e appId do Firebase.", "err");
+        }
+        return;
+      }
+
+      saveFirebaseConfigToStorage(cfg);
+      fbActiveDocId = cfg.docId;
+      setFirebaseBadge("Conectando...", "warn");
+
+      try {
+        const appName = `rotina_app_${cfg.projectId}`;
+        const app = getApps().some((a) => a.name === appName)
+          ? getApp(appName)
+          : initializeApp({
+              apiKey: cfg.apiKey,
+              authDomain: cfg.authDomain || `${cfg.projectId}.firebaseapp.com`,
+              projectId: cfg.projectId,
+              appId: cfg.appId
+            }, appName);
+
+        const auth = getAuth(app);
+        fbDb = getFirestore(app);
+
+        await new Promise((resolve, reject) => {
+          const unsub = onAuthStateChanged(auth, async (user) => {
+            if (user) {
+              fbUser = user;
+              unsub();
+              resolve(user);
+            }
+          });
+          signInAnonymously(auth).catch((err) => {
+            unsub();
+            reject(err);
+          });
+        });
+
+        await pullStateFromFirebase(!autoConnect);
+      } catch (err) {
+        fbDb = null;
+        fbUser = null;
+        setFirebaseBadge("Falha Firebase", "warn");
+        if (!autoConnect) {
+          setStatus(`Falha ao conectar no Firebase: ${err.message}`, "err");
+        }
+      }
+    }
+
+    function syncInputsFromState() {
+      document.getElementById("weightX").value = fmtNum(state.weightX);
+      document.getElementById("weightDash").value = fmtNum(state.weightDash);
+      document.getElementById("ratePerPoint").value = fmtNum(state.ratePerPoint);
+      document.getElementById("moneySourceSelect").value = state.moneySource;
+      updateEditingBadge();
+    }
+
+    function setStatus(msg, type = "") {
+      const el = document.getElementById("statusMsg");
+      if (!el) return;
+      el.textContent = msg;
+      el.className = "status-msg" + (type ? " " + type : "");
+    }
+
+    function computeCurrentMetrics() {
+      const wX = parseDec(state.weightX, 0);
+      const wDash = parseDec(state.weightDash, 0);
+      const rate = parseDec(state.ratePerPoint, 0);
+
+      let totalXCount = 0;
+      let totalDashCount = 0;
+      let donePoints = 0;
+      let undonePoints = 0;
+
+      const perRow = state.tasks.map((task) => {
+        const taskWeight = parseDec(task.weight, 0);
+        let rowX = 0;
+        let rowDash = 0;
+        for (const m of task.marks) {
+          if (m === "X") rowX++;
+          else if (m === "-") rowDash++;
+        }
+        totalXCount += rowX;
+        totalDashCount += rowDash;
+        const rowDonePts = rowX * taskWeight * wX;
+        const rowUndonePts = rowDash * taskWeight * wDash;
+        donePoints += rowDonePts;
+        undonePoints += rowUndonePts;
+        return { rowX, rowDash, rowDonePts, rowUndonePts };
+      });
+
+      const diffPoints = donePoints - undonePoints;
+      const diffCount = totalXCount - totalDashCount;
+      const basePts = state.moneySource === "diff" ? diffPoints : donePoints;
+      const moneyValue = basePts * rate;
+
+      return {
+        wX, wDash, rate,
+        totalXCount, totalDashCount,
+        donePoints, undonePoints,
+        diffPoints, diffCount,
+        basePts, moneyValue,
+        perRow
+      };
+    }
+
+    function compressImageDataUrl(dataUrl, maxDim = 1400) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.max(img.width, img.height) > maxDim
+            ? maxDim / Math.max(img.width, img.height)
+            : 1;
+          const w = Math.max(1, Math.round(img.width * scale));
+          const h = Math.max(1, Math.round(img.height * scale));
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL("image/jpeg", 0.86));
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
+    }
+
+    function handleImageFile(file) {
+      if (!file) return;
+      if (file.type && !file.type.startsWith("image/")) {
+        setStatus("Selecione um arquivo de imagem válido (JPG, PNG, WEBP, etc.).", "err");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        currentImageDataUrl = await compressImageDataUrl(ev.target.result, 1400);
+        const img = document.getElementById("previewImg");
+        const empty = document.getElementById("previewEmpty");
+        img.src = currentImageDataUrl;
+        img.style.display = "block";
+        empty.style.display = "none";
+        setStatus(`Foto carregada: ${file.name || "imagem colada"}. Toque em "Ler Foto com IA".`, "ok");
+      };
+      reader.onerror = () => {
+        setStatus("Não foi possível ler o arquivo de imagem.", "err");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function callGeminiWithRetry(endpoint, payload, maxAttempts = 3) {
+      let lastErr = null;
+      for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        if (attempt > 1) {
+          setStatus(`Servidor ocupado. Tentando novamente (${attempt}/${maxAttempts})...`, "");
+          await new Promise((r) => setTimeout(r, 1500 * attempt));
+        }
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (res.ok) {
+          return await res.json();
+        }
+        const errText = await res.text();
+        lastErr = new Error(`HTTP ${res.status}: ${errText.slice(0, 180)}`);
+        if (res.status !== 503 && res.status !== 429) {
+          throw lastErr;
+        }
+      }
+      throw lastErr;
+    }
+
+    async function readPhotoWithAI() {
+      if (!currentImageDataUrl) {
+        setStatus("Escolha ou tire uma foto primeiro antes de ler com IA.", "err");
+        return;
+      }
+      const apiKey = document.getElementById("apiKeyInput").value.trim();
+      const [header, base64Data] = currentImageDataUrl.split(",");
+      const mimeMatch = header && header.match(/data:(.*?);base64/);
+      const mimeType = mimeMatch ? mimeMatch[1] : "image/jpeg";
+
+      const prompt = `Analise esta foto de quadro de rotina/pontos.
+Para cada linha de atividade da grade de dias (SEG, TER, QUA, QUI, SEX):
+- Se houver marcação de feito/concluído (ex: X), use "X".
+- Se houver traço indicando não feito (ex: -), use "-".
+- Se estiver vazio/indefinido, use "".
+Retorne APENAS um JSON válido no formato:
+{"tasks":[{"name":"nome da atividade","marks":["X","-","","",""]}]}`;
+
+      const btn = document.getElementById("btnReadPhoto");
+      btn.disabled = true;
+      setStatus("Lendo a foto com IA...", "");
+
+      try {
+        const endpoint = apiKey
+          ? `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`
+          : `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent`;
+
+        const data = await callGeminiWithRetry(endpoint, {
+          contents: [{
+            parts: [
+              { inlineData: { mimeType, data: base64Data } },
+              { text: prompt }
+            ]
+          }],
+          generationConfig: {
+            responseMimeType: "application/json"
+          }
+        });
+
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+        const parsed = JSON.parse(jsonMatch ? jsonMatch[0] : rawText);
+
+        if (!Array.isArray(parsed.tasks) || parsed.tasks.length === 0) {
+          throw new Error("Nenhuma atividade identificada na imagem.");
+        }
+
+        const existingWeights = new Map(
+          state.tasks.map((t) => [t.name.trim().toLowerCase(), t.weight])
+        );
+
+        state.tasks = parsed.tasks.map((item, idx) => {
+          const name = String(item.name || `Atividade ${idx + 1}`).trim();
+          const preservedWeight = existingWeights.get(name.toLowerCase()) ?? 1;
+          return {
+            id: Date.now() + idx,
+            name,
+            weight: preservedWeight,
+            marks: Array.from({ length: 5 }, (_, i) => {
+              const m = String(item.marks?.[i] ?? "").trim().toUpperCase();
+              if (m === "X") return "X";
+              if (m === "-" || m === "—" || m === "–") return "-";
+              return "";
+            })
+          };
+        });
+
+        state.editingWeekId = null;
+        updateEditingBadge();
+        saveState();
+        renderTable();
+        recalculateTotals();
+        setSectionVisible("panelGrid", true);
+        setStatus(`Leitura concluída: ${state.tasks.length} atividades carregadas.`, "ok");
+      } catch (err) {
+        setStatus(`Erro na leitura: ${err.message}`, "err");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById("tasksBody");
+      tbody.innerHTML = "";
+
+      state.tasks.forEach((task, rIdx) => {
+        const tr = document.createElement("tr");
+
+        const tdTask = document.createElement("td");
+        tdTask.className = "task-cell";
+        const nameInp = document.createElement("input");
+        nameInp.type = "text";
+        nameInp.className = "task-name-input";
+        nameInp.value = task.name;
+        nameInp.addEventListener("input", (e) => {
+          state.tasks[rIdx].name = e.target.value;
+          saveState();
+        });
+        tdTask.appendChild(nameInp);
+        tr.appendChild(tdTask);
+
+        const tdWeight = document.createElement("td");
+        const wInp = document.createElement("input");
+        wInp.type = "text";
+        wInp.inputMode = "decimal";
+        wInp.className = "weight-input";
+        wInp.value = fmtNum(task.weight);
+        wInp.addEventListener("input", (e) => {
+          state.tasks[rIdx].weight = parseDec(e.target.value, 0);
+          saveState();
+          recalculateTotals();
+        });
+        tdWeight.appendChild(wInp);
+        tr.appendChild(tdWeight);
+
+        for (let dIdx = 0; dIdx < 5; dIdx++) {
+          const tdDay = document.createElement("td");
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "mark-btn";
+          const m = task.marks[dIdx] || "";
+          if (m === "X") {
+            btn.textContent = "X";
+            btn.classList.add("m-x");
+          } else if (m === "-") {
+            btn.textContent = "—";
+            btn.classList.add("m-dash");
+          } else {
+            btn.textContent = "·";
+            btn.classList.add("m-empty");
+          }
+          btn.title = `${task.name} (${DAYS[dIdx]}): ${m === "X" ? "Fez" : m === "-" ? "Não fez" : "Vazio"}`;
+          btn.addEventListener("click", () => {
+            const cur = state.tasks[rIdx].marks[dIdx] || "";
+            const next = cur === "" ? "X" : cur === "X" ? "-" : "";
+            state.tasks[rIdx].marks[dIdx] = next;
+            saveState();
+            renderTable();
+            recalculateTotals();
+          });
+          tdDay.appendChild(btn);
+          tr.appendChild(tdDay);
+        }
+
+        const tdDone = document.createElement("td");
+        tdDone.id = `row-done-${rIdx}`;
+        tdDone.style.fontWeight = "700";
+        tdDone.style.color = "var(--ok)";
+        tr.appendChild(tdDone);
+
+        const tdUndone = document.createElement("td");
+        tdUndone.id = `row-undone-${rIdx}`;
+        tdUndone.style.fontWeight = "700";
+        tdUndone.style.color = "var(--bad)";
+        tr.appendChild(tdUndone);
+
+        const tdAct = document.createElement("td");
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn btn-danger btn-sm";
+        delBtn.textContent = "Excluir";
+        delBtn.addEventListener("click", () => {
+          state.tasks.splice(rIdx, 1);
+          saveState();
+          renderTable();
+          recalculateTotals();
+        });
+        tdAct.appendChild(delBtn);
+        tr.appendChild(tdAct);
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    function recalculateTotals() {
+      const m = computeCurrentMetrics();
+
+      m.perRow.forEach((row, rIdx) => {
+        const doneEl = document.getElementById(`row-done-${rIdx}`);
+        const undoneEl = document.getElementById(`row-undone-${rIdx}`);
+        if (doneEl) doneEl.textContent = `${row.rowX} (${fmtNum(row.rowDonePts)})`;
+        if (undoneEl) undoneEl.textContent = `${row.rowDash} (${fmtNum(row.rowUndonePts)})`;
+      });
+
+      document.getElementById("cardDonePts").textContent = fmtNum(m.donePoints);
+      document.getElementById("cardDoneCount").textContent = `${m.totalXCount} marcações de X`;
+
+      document.getElementById("cardUndonePts").textContent = fmtNum(m.undonePoints);
+      document.getElementById("cardUndoneCount").textContent = `${m.totalDashCount} marcações de —`;
+
+      document.getElementById("cardDiffPts").textContent = (m.diffPoints > 0 ? "+" : "") + fmtNum(m.diffPoints);
+      document.getElementById("cardDiffCount").textContent = `Diferença de marcações: ${m.diffCount > 0 ? "+" : ""}${m.diffCount}`;
+
+      document.getElementById("cardMoney").textContent = fmtBRL(m.moneyValue);
+      const sourceLabel = state.moneySource === "diff" ? "Diferença" : "Fez (X)";
+      document.getElementById("cardMoneyFormula").textContent =
+        `Base (${sourceLabel}): ${fmtNum(m.basePts)} pts × ${fmtBRL(m.rate)}`;
+    }
+
+    function updateEditingBadge() {
+      const badge = document.getElementById("editingBadge");
+      const saveBtn = document.getElementById("btnSaveWeek");
+      if (state.editingWeekId) {
+        badge.textContent = "Editando semana salva";
+        saveBtn.textContent = "Atualizar Semana Salva";
+      } else {
+        badge.textContent = "";
+        saveBtn.textContent = "Salvar Semana no Mês";
+      }
+    }
+
+    function suggestNextWeekLabel(monthStr) {
+      const countInMonth = state.savedWeeks.filter((w) => w.month === monthStr).length;
+      return `Semana ${countInMonth + 1}`;
+    }
+
+    function saveCurrentWeekToHistory() {
+      const month = document.getElementById("weekMonthInput").value || getCurrentYearMonth();
+      const labelRaw = document.getElementById("weekLabelInput").value.trim();
+      const label = labelRaw || suggestNextWeekLabel(month);
+      const notes = document.getElementById("weekNotesInput").value.trim();
+      const m = computeCurrentMetrics();
+
+      const record = {
+        id: state.editingWeekId || `wk_${Date.now()}`,
+        month,
+        label,
+        notes,
+        savedAt: new Date().toISOString(),
+        weightX: state.weightX,
+        weightDash: state.weightDash,
+        ratePerPoint: state.ratePerPoint,
+        moneySource: state.moneySource,
+        donePoints: m.donePoints,
+        undonePoints: m.undonePoints,
+        diffPoints: m.diffPoints,
+        totalXCount: m.totalXCount,
+        totalDashCount: m.totalDashCount,
+        moneyValue: m.moneyValue,
+        tasks: structuredClone(state.tasks)
+      };
+
+      const existingIdx = state.savedWeeks.findIndex((w) => w.id === record.id);
+      if (existingIdx >= 0) {
+        state.savedWeeks[existingIdx] = record;
+        setStatus(`"${label}" (${formatYearMonthBR(month)}) atualizada no histórico mensal.`, "ok");
+      } else {
+        state.savedWeeks.push(record);
+        setStatus(`"${label}" (${formatYearMonthBR(month)}) salva no histórico mensal.`, "ok");
+      }
+
+      state.editingWeekId = null;
+      updateEditingBadge();
+      document.getElementById("filterMonthSelect").value = month;
+      document.getElementById("weekLabelInput").value = suggestNextWeekLabel(month);
+      document.getElementById("weekNotesInput").value = "";
+
+      saveState();
+      renderMonthlyHistory();
+    }
+
+    function renderMonthlyHistory() {
+      const filterSelect = document.getElementById("filterMonthSelect");
+      const currentFilter = filterSelect.value || "ALL";
+
+      const uniqueMonths = Array.from(new Set(state.savedWeeks.map((w) => w.month))).sort().reverse();
+      filterSelect.innerHTML = `<option value="ALL">Todos os meses (${state.savedWeeks.length})</option>`;
+      for (const ym of uniqueMonths) {
+        const count = state.savedWeeks.filter((w) => w.month === ym).length;
+        const opt = document.createElement("option");
+        opt.value = ym;
+        opt.textContent = `${formatYearMonthBR(ym)} (${count} sem.)`;
+        filterSelect.appendChild(opt);
+      }
+      if (currentFilter === "ALL" || uniqueMonths.includes(currentFilter)) {
+        filterSelect.value = currentFilter;
+      } else {
+        filterSelect.value = "ALL";
+      }
+
+      const activeFilter = filterSelect.value;
+      const filtered = activeFilter === "ALL"
+        ? [...state.savedWeeks]
+        : state.savedWeeks.filter((w) => w.month === activeFilter);
+
+      let sumDone = 0;
+      let sumUndone = 0;
+      let sumDiff = 0;
+      let sumMoney = 0;
+
+      for (const w of filtered) {
+        sumDone += Number(w.donePoints) || 0;
+        sumUndone += Number(w.undonePoints) || 0;
+        sumDiff += Number(w.diffPoints) || 0;
+        sumMoney += Number(w.moneyValue) || 0;
+      }
+
+      document.getElementById("mWeeksCount").textContent = String(filtered.length);
+      document.getElementById("mDonePts").textContent = fmtNum(sumDone);
+      document.getElementById("mUndonePts").textContent = fmtNum(sumUndone);
+      document.getElementById("mDiffPts").textContent = (sumDiff > 0 ? "+" : "") + fmtNum(sumDiff);
+      document.getElementById("mTotalMoney").textContent = fmtBRL(sumMoney);
+
+      const tbody = document.getElementById("historyBody");
+      tbody.innerHTML = "";
+
+      if (filtered.length === 0) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 8;
+        td.style.padding = "16px";
+        td.style.color = "var(--muted)";
+        td.textContent = "Nenhuma semana salva ainda. Após ler ou preencher a semana, clique em 'Salvar Semana no Mês'.";
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+        return;
+      }
+
+      filtered.forEach((wk) => {
+        const tr = document.createElement("tr");
+
+        const tdMonth = document.createElement("td");
+        tdMonth.innerHTML = `<span class="pill-month">${formatYearMonthBR(wk.month)}</span>`;
+        tr.appendChild(tdMonth);
+
+        const tdLabel = document.createElement("td");
+        tdLabel.className = "task-cell";
+        tdLabel.style.fontWeight = "700";
+        tdLabel.textContent = wk.label;
+        tr.appendChild(tdLabel);
+
+        const tdDone = document.createElement("td");
+        tdDone.style.color = "var(--ok)";
+        tdDone.style.fontWeight = "700";
+        tdDone.textContent = `${fmtNum(wk.donePoints)} (${wk.totalXCount ?? 0} X)`;
+        tr.appendChild(tdDone);
+
+        const tdUndone = document.createElement("td");
+        tdUndone.style.color = "var(--bad)";
+        tdUndone.style.fontWeight = "700";
+        tdUndone.textContent = `${fmtNum(wk.undonePoints)} (${wk.totalDashCount ?? 0} —)`;
+        tr.appendChild(tdUndone);
+
+        const tdDiff = document.createElement("td");
+        tdDiff.style.color = "var(--accent)";
+        tdDiff.style.fontWeight = "700";
+        tdDiff.textContent = (wk.diffPoints > 0 ? "+" : "") + fmtNum(wk.diffPoints);
+        tr.appendChild(tdDiff);
+
+        const tdMoney = document.createElement("td");
+        tdMoney.style.color = "#065f46";
+        tdMoney.style.fontWeight = "800";
+        tdMoney.textContent = fmtBRL(wk.moneyValue);
+        tr.appendChild(tdMoney);
+
+        const tdNotes = document.createElement("td");
+        tdNotes.style.color = "var(--muted)";
+        tdNotes.style.fontSize = "0.84rem";
+        tdNotes.textContent = wk.notes || "—";
+        tr.appendChild(tdNotes);
+
+        const tdAct = document.createElement("td");
+        const wrap = document.createElement("div");
+        wrap.className = "history-actions";
+
+        const loadBtn = document.createElement("button");
+        loadBtn.type = "button";
+        loadBtn.className = "btn btn-light btn-sm";
+        loadBtn.textContent = "Abrir";
+        loadBtn.title = "Carregar esta semana na grade para visualizar ou editar";
+        loadBtn.addEventListener("click", () => {
+          state.tasks = structuredClone(wk.tasks);
+          state.weightX = wk.weightX ?? state.weightX;
+          state.weightDash = wk.weightDash ?? state.weightDash;
+          state.ratePerPoint = wk.ratePerPoint ?? state.ratePerPoint;
+          state.moneySource = wk.moneySource ?? state.moneySource;
+          state.editingWeekId = wk.id;
+
+          syncInputsFromState();
+          document.getElementById("weekMonthInput").value = wk.month;
+          document.getElementById("weekLabelInput").value = wk.label;
+          document.getElementById("weekNotesInput").value = wk.notes || "";
+
+          setSectionVisible("panelGrid", true);
+          saveState();
+          renderTable();
+          recalculateTotals();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          setStatus(`Semana "${wk.label}" carregada na grade para visualização/edição.`, "ok");
+        });
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn btn-danger btn-sm";
+        delBtn.textContent = "Excluir";
+        delBtn.addEventListener("click", () => {
+          state.savedWeeks = state.savedWeeks.filter((item) => item.id !== wk.id);
+          if (state.editingWeekId === wk.id) {
+            state.editingWeekId = null;
+            updateEditingBadge();
+          }
+          saveState();
+          renderMonthlyHistory();
+          setStatus(`Semana "${wk.label}" removida do histórico.`, "ok");
+        });
+
+        wrap.appendChild(loadBtn);
+        wrap.appendChild(delBtn);
+        tdAct.appendChild(wrap);
+        tr.appendChild(tdAct);
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    function syncSectionButton(sectionId) {
+      const sec = document.getElementById(sectionId);
+      const btn = document.querySelector(`[data-section-btn="${sectionId}"]`);
+      if (!sec || !btn) return;
+      const isVisible = !sec.classList.contains("section-hidden");
+      btn.classList.toggle("active-toggle", isVisible);
+      btn.setAttribute("aria-pressed", String(isVisible));
+    }
+
+    function setSectionVisible(sectionId, visible) {
+      const sec = document.getElementById(sectionId);
+      if (!sec) return;
+      sec.classList.toggle("section-hidden", !visible);
+      syncSectionButton(sectionId);
+    }
+
+    function bindSectionButtons() {
+      document.querySelectorAll("[data-section-btn]").forEach((btn) => {
+        const sectionId = btn.getAttribute("data-section-btn");
+        syncSectionButton(sectionId);
+        btn.addEventListener("click", () => {
+          const sec = document.getElementById(sectionId);
+          if (!sec) return;
+          const willShow = sec.classList.contains("section-hidden");
+          setSectionVisible(sectionId, willShow);
+        });
+      });
+    }
+
+    function bindEvents() {
+      bindSectionButtons();
+
+      const apiKeyEl = document.getElementById("apiKeyInput");
+      try {
+        const savedKey = localStorage.getItem(API_KEY_STORAGE);
+        if (savedKey) apiKeyEl.value = savedKey;
+      } catch {}
+      apiKeyEl.addEventListener("input", (e) => {
+        try {
+          localStorage.setItem(API_KEY_STORAGE, e.target.value.trim());
+        } catch {}
+      });
+
+      const savedFbCfg = loadFirebaseConfigFromStorage() || EMBEDDED_FIREBASE_CONFIG;
+      if (savedFbCfg) {
+        document.getElementById("fbApiKey").value = savedFbCfg.apiKey || EMBEDDED_FIREBASE_CONFIG.apiKey;
+        document.getElementById("fbAuthDomain").value = savedFbCfg.authDomain || EMBEDDED_FIREBASE_CONFIG.authDomain;
+        document.getElementById("fbProjectId").value = savedFbCfg.projectId || EMBEDDED_FIREBASE_CONFIG.projectId;
+        document.getElementById("fbAppId").value = savedFbCfg.appId || EMBEDDED_FIREBASE_CONFIG.appId;
+        document.getElementById("fbDocId").value = savedFbCfg.docId || EMBEDDED_FIREBASE_CONFIG.docId;
+        connectFirebase(true);
+      }
+
+      document.getElementById("btnConnectFirebase").addEventListener("click", () => connectFirebase(false));
+      document.getElementById("btnPullFirebase").addEventListener("click", () => pullStateFromFirebase(true));
+      document.getElementById("btnPushFirebase").addEventListener("click", () => pushStateToFirebase(true));
+
+      document.getElementById("btnShowInstallGuide").addEventListener("click", () => {
+        const box = document.getElementById("installGuideBox");
+        box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        try {
+          if (localStorage.getItem(INSTALL_DISMISSED_KEY) !== "1") {
+            document.getElementById("installBanner").classList.remove("section-hidden");
+          }
+        } catch {
+          document.getElementById("installBanner").classList.remove("section-hidden");
+        }
+      });
+
+      document.getElementById("btnInstallApp").addEventListener("click", async () => {
+        if (!deferredInstallPrompt) {
+          setSectionVisible("panelFirebase", true);
+          setStatus("Use o menu do navegador (⋮ ou Compartilhar) e toque em 'Adicionar à tela inicial'.", "ok");
+          return;
+        }
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice.catch(() => {});
+        deferredInstallPrompt = null;
+        document.getElementById("installBanner").classList.add("section-hidden");
+      });
+
+      document.getElementById("btnDismissInstall").addEventListener("click", () => {
+        document.getElementById("installBanner").classList.add("section-hidden");
+        try {
+          localStorage.setItem(INSTALL_DISMISSED_KEY, "1");
+        } catch {}
+      });
+
+      const weekMonthEl = document.getElementById("weekMonthInput");
+      const weekLabelEl = document.getElementById("weekLabelInput");
+      weekMonthEl.value = getCurrentYearMonth();
+      weekLabelEl.value = suggestNextWeekLabel(weekMonthEl.value);
+
+      weekMonthEl.addEventListener("change", () => {
+        if (!state.editingWeekId) {
+          weekLabelEl.value = suggestNextWeekLabel(weekMonthEl.value);
+        }
+      });
+
+      document.getElementById("btnSaveWeek").addEventListener("click", saveCurrentWeekToHistory);
+      document.getElementById("filterMonthSelect").addEventListener("change", renderMonthlyHistory);
+
+      document.getElementById("btnExportBackup").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `rotina-historico-${getCurrentYearMonth()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      document.getElementById("fileImportBackup").addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const imported = JSON.parse(ev.target.result);
+            if (!Array.isArray(imported.savedWeeks)) {
+              throw new Error("Arquivo inválido.");
+            }
+            state = normalizeStateData(imported);
+            syncInputsFromState();
+            saveState();
+            renderTable();
+            recalculateTotals();
+            renderMonthlyHistory();
+            setStatus(`Backup importado (${state.savedWeeks.length} semanas carregadas).`, "ok");
+          } catch (err) {
+            setStatus(`Falha ao importar backup: ${err.message}`, "err");
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = "";
+      });
+
+      const weightXEl = document.getElementById("weightX");
+      const weightDashEl = document.getElementById("weightDash");
+      const rateEl = document.getElementById("ratePerPoint");
+      const moneySrcEl = document.getElementById("moneySourceSelect");
+
+      syncInputsFromState();
+
+      weightXEl.addEventListener("input", (e) => {
+        state.weightX = parseDec(e.target.value, 0);
+        saveState();
+        recalculateTotals();
+      });
+
+      weightDashEl.addEventListener("input", (e) => {
+        state.weightDash = parseDec(e.target.value, 0);
+        saveState();
+        recalculateTotals();
+      });
+
+      rateEl.addEventListener("input", (e) => {
+        state.ratePerPoint = parseDec(e.target.value, 0);
+        saveState();
+        recalculateTotals();
+      });
+
+      moneySrcEl.addEventListener("change", (e) => {
+        state.moneySource = e.target.value === "diff" ? "diff" : "done";
+        saveState();
+        recalculateTotals();
+      });
+
+      for (const id of ["fileGallery", "fileCamera", "fileDirect"]) {
+        document.getElementById(id).addEventListener("change", (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (file) handleImageFile(file);
+          e.target.value = "";
+        });
+      }
+
+      const dropzone = document.getElementById("dropzone");
+      dropzone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        dropzone.classList.add("dragover");
+      });
+      dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+      dropzone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dropzone.classList.remove("dragover");
+        const file = e.dataTransfer?.files?.[0];
+        if (file) handleImageFile(file);
+      });
+
+      window.addEventListener("paste", (e) => {
+        const items = e.clipboardData?.items || [];
+        for (const item of items) {
+          if (item.type && item.type.startsWith("image/")) {
+            const blob = item.getAsFile();
+            if (blob) {
+              handleImageFile(blob);
+              break;
+            }
+          }
+        }
+      });
+
+      document.getElementById("btnReadPhoto").addEventListener("click", readPhotoWithAI);
+
+      document.getElementById("btnClearMarks").addEventListener("click", () => {
+        state.tasks.forEach((t) => { t.marks = ["", "", "", "", ""]; });
+        state.editingWeekId = null;
+        updateEditingBadge();
+        saveState();
+        renderTable();
+        recalculateTotals();
+        setStatus("Todas as marcações foram limpas para iniciar nova leitura.", "ok");
+      });
+
+      document.getElementById("btnAddRow").addEventListener("click", () => {
+        state.tasks.push({
+          id: Date.now(),
+          name: "Nova atividade",
+          weight: 1,
+          marks: ["", "", "", "", ""]
+        });
+        saveState();
+        renderTable();
+        recalculateTotals();
+      });
+
+      document.getElementById("btnEqualizeWeights").addEventListener("click", () => {
+        state.tasks.forEach((t) => { t.weight = 1; });
+        saveState();
+        renderTable();
+        recalculateTotals();
+        setStatus("Todos os pesos de atividade foram definidos como 1.", "ok");
+      });
+    }
+
+    setupDynamicPWA();
+    bindEvents();
+    renderTable();
+    recalculateTotals();
+    renderMonthlyHistory();
+  </script>
+</body>
+</html>
